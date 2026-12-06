@@ -1,10 +1,14 @@
-// Sobe a versão ORIGINAL do serviço (src/index.ts, intocado) em um processo separado,
-// para que os testes falem com ela só por HTTP — caixa-preta de verdade.
+// Sobe o serviço em um processo separado, para que os testes falem com ele só por HTTP — caixa-preta
+// de verdade. O entrypoint padrão é `src/index.ts`; com `APP_ENTRY=legacy/index.ts` a MESMA suíte roda
+// contra o arquivo único original, que é a prova de que os testes da Etapa 1 descrevem o comportamento
+// original (e não o inventaram depois):
+//   APP_ENTRY=legacy/index.ts node --import tsx --test tests/e2e/contract-*.test.ts
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 
 const repoRoot = process.cwd();
 const TSX = join(repoRoot, 'node_modules/.bin/tsx');
+const ENTRY = process.env.APP_ENTRY ?? 'src/index.ts';
 
 export interface Api {
   base: string;
@@ -28,7 +32,7 @@ export async function startApi({
   storage = 'prisma',
   extraEnv = {},
 }: ApiOptions): Promise<Api> {
-  const child: ChildProcess = spawn(TSX, ['src/index.ts'], {
+  const child: ChildProcess = spawn(TSX, [ENTRY], {
     cwd: repoRoot,
     env: {
       ...process.env,

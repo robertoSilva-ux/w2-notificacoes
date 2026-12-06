@@ -90,8 +90,8 @@ GET  /notifications       → lista
 
 ## Verificação final da etapa
 
-- `npm test` → **50/50** (24 caixa-preta da E1 inalterados + 21 domínio/casos de uso + 4 provas de
-  arquitetura + 1 do adaptador SMTP).
+- `npm test` → **58/58** (26 caixa-preta da E1 inalterados + 21 domínio/casos de uso + 6 de erro em JSON
+  do ADR-006 + 4 provas de arquitetura + 1 do adaptador SMTP).
 - `npm run typecheck` e `npm run build` limpos.
 - `grep` de infraestrutura no núcleo: nenhum import de `express`/`@prisma` em `src/domain` e
   `src/application`; `process.env` só em `src/main/config.ts`.

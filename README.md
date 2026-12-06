@@ -204,7 +204,7 @@ cp .env.example .env
 npm run prisma:migrate
 npm run dev                 # http://localhost:3007
 
-npm test                    # 50 testes: caixa-preta, domínio, casos de uso e provas de arquitetura
+npm test                    # 58 testes: caixa-preta, erros em JSON, domínio, casos de uso e provas de arquitetura
 npm run typecheck
 npm run build
 
@@ -228,12 +228,14 @@ npm run cli -- send --contact 1 --channels sms,email --subject "Oi" --message "T
 Mudanças de comportamento, todas intencionais e registradas: o **reenvio** passa a rejeitar SMS com mais
 de 160 caracteres e e-mail sem `subject` (ADR-001, era o bug da cópia divergente), e **erro interno** passa
 a sair como JSON sem stack trace (ADR-006). Todo o resto — status, formatos, campos, assimetrias de
-`optOut`, ordem das listas, mensagens de erro — foi preservado, comprovado pelos 24 testes caixa-preta
-escritos antes da refatoração e nunca alterados.
+`optOut`, ordem das listas, mensagens de erro — foi preservado, comprovado pelos 26 testes caixa-preta
+escritos antes da refatoração e nunca alterados. Os dois cenários cujo comportamento mudou de propósito
+(D1: reenvio sem revalidar; D8: erro interno em HTML) ficaram fora dessa rede justamente para poderem ser
+corrigidos sem quebrar teste — e são cobertos por `tests/e2e/errors-as-json.test.ts` depois da decisão.
 
 ## Checklist de entrega
 
-- [x] Todas as rotas respondem com os mesmos status e formatos da versão original (24 testes caixa-preta, sem alteração).
+- [x] Todas as rotas respondem com os mesmos status e formatos da versão original (26 testes caixa-preta, sem alteração; ver `docs/02-rede-de-seguranca.md`).
 - [x] Domínio e casos de uso não importam `express`, `@prisma/client` nem infraestrutura.
 - [x] Nenhuma regra de negócio duplicada (`rejectionFor` é a única implementação das regras de canal).
 - [x] Um único lugar instancia e conecta as dependências (`src/main/container.ts`), e é o único que lê `process.env` (`src/main/config.ts`).

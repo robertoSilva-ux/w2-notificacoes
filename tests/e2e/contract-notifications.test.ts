@@ -109,6 +109,23 @@ test('POST /notifications aplica o limite de 5 por minuto por contato', async ()
   assert.match(excedente.json.error, /limite/i);
 });
 
+test('o limite conta os canais pedidos, inclusive repetidos (ADR-005)', async () => {
+  const c = await contact(api.base, { name: 'Nina', email: 'nina@ifrs.edu.br' });
+  for (let i = 0; i < 4; i++) {
+    const ok = await notify(api.base, { contactId: c.json.id, channels: ['fake'], message: MSG });
+    assert.equal(ok.status, 201, `envio ${i + 1} deveria passar`);
+  }
+  // 4 envios no minuto + pedido de 2 canais (1 único depois da deduplicação) = 6 > 5.
+  // A assimetria é intencional e preservada: o limite olha o pedido, não o que sobrou do Set.
+  const comRepetido = await notify(api.base, {
+    contactId: c.json.id,
+    channels: ['fake', 'fake'],
+    message: MSG,
+  });
+  assert.equal(comRepetido.status, 429);
+  assert.match(comRepetido.json.error, /limite/i);
+});
+
 test('GET /notifications filtra por status (sem diferenciar maiúsculas), canal e contato', async () => {
   const c = await contact(api.base, { name: 'Joana', email: 'joana@ifrs.edu.br', optOut: ['sms'] });
   await notify(api.base, { contactId: c.json.id, channels: ['fake'], message: MSG });

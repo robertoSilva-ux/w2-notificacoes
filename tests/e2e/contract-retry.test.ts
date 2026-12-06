@@ -72,6 +72,26 @@ test('retry com provedor indisponível devolve 502 e incrementa attempts', async
   assert.match(r3.json.error, /tentativas/i);
 });
 
+test('o limite de 5/min não é aplicado no reenvio (ADR-001)', async () => {
+  const c = await contact(api.base, { name: 'Elis', email: 'elis@ifrs.edu.br', phone: '+5551955554444' });
+  let primeira: number | undefined;
+  for (let i = 0; i < 5; i++) {
+    const r = await notify(api.base, { contactId: c.json.id, channels: ['sms'], message: MSG });
+    assert.equal(r.status, 201, `envio ${i + 1} deveria passar`);
+    assert.equal(r.json[0].status, 'FAILED'); // neste processo o provedor de SMS sempre falha
+    primeira ??= r.json[0].id;
+  }
+  const sexto = await notify(api.base, { contactId: c.json.id, channels: ['sms'], message: MSG });
+  assert.equal(sexto.status, 429);
+
+  // O reenvio não entra na conta do limite: ele chega até a entrega e devolve 502 (provedor fora),
+  // nunca 429. Ver ADR-001 — o limite é regra de entrada de pedidos, não de retentativa.
+  const retry = await req(api.base, 'POST', `/notifications/${primeira}/retry`);
+  assert.notEqual(retry.status, 429);
+  assert.equal(retry.status, 502);
+  assert.equal(retry.json.attempts, 2);
+});
+
 test('retry bem-sucedido quando o provedor volta a responder', async () => {
   const c = await contact(api.base, { name: 'Dora', email: 'dora@ifrs.edu.br', phone: '+5551977776666' });
   const criada = await notify(api.base, { contactId: c.json.id, channels: ['sms'], message: MSG });

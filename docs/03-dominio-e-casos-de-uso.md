@@ -66,7 +66,8 @@ Nenhum caso de uso menciona `fake`, `sms` ou `email` literalmente: ele usa o reg
   desconhecido antes do contato (ordem do contrato), limite de 5/min **sem esperar 60 s** (o relógio é
   injetado), deduplicação, falha do provedor e o reenvio rejeitando SMS > 160 e e-mail sem `subject`
   (ADR-001).
-- A suíte caixa-preta da Etapa 1 continua verde, **sem uma linha alterada** — 45 testes no total.
+- A suíte caixa-preta da Etapa 1 continua verde, **sem uma linha alterada** — 45 testes no total naquele
+  momento (hoje 58: 26 caixa-preta + 21 de domínio/casos de uso + 6 de erro em JSON + 5 de arquitetura/SMTP).
 
 ## Desvio registrado: o limite por minuto continua contando canais repetidos
 

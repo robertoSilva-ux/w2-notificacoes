@@ -12,7 +12,7 @@ Cada bloco cobre um item exigido no enunciado. Os arquivos citados são os que f
 | 9:30–10:30 | **4. composição das dependências** | `src/main/config.ts` (único leitor de `process.env`), `container.ts` (instancia e conecta), `server.ts`. Mostrar `APP_STORAGE=memory` subindo sem Prisma. |
 | 10:30–13:00 | **5. demonstração do E9** | canal WhatsApp: `POST` com `["whatsapp"]` → `SENT`; contato sem telefone → `FAILED`; opt-out do canal. CLI enviando pelo mesmo caso de uso. Troca para SMTP: `EMAIL_PROVIDER=smtp` e a mensagem real do Ethereal. Fechar com o `diff` do E9: domínio e casos de uso intocados. |
 | 13:00–14:30 | **6. decisões técnicas** | ADR-001 (unificar envio e reenvio — mostrando o `422` novo), ADR-005 (limite conta canais repetidos, mantido de propósito), ADR-006 (erro em JSON). Explicar o critério usado: contrato preservado, exceto onde corrigir era o pedido. |
-| 14:30–15:00 | fechamento | `npm test` → 50/50 com os testes da Etapa 1 sem uma linha alterada; checklist do README marcado. |
+| 14:30–15:00 | fechamento | `npm test` → 58/58 com os 26 testes da Etapa 1 sem uma linha alterada; mostrar `errors-as-json.test.ts` como o arquivo que **não** roda contra o original, porque o comportamento ali foi decidido (ADR-006); checklist do README marcado. |
 
 ## Perguntas prováveis da banca
 
@@ -20,7 +20,7 @@ Cada bloco cobre um item exigido no enunciado. Os arquivos citados são os que f
   operadora e é verificada antes de qualquer chamada externa: é regra de negócio, e o adaptador só entrega.
 - **"Se eu criar o canal `telegram`, o que muda?"** Uma descrição em `domain/channels/`, um adaptador e uma
   linha no catálogo/registro. Nenhum caso de uso, entidade ou regra existente.
-- **"Onde está a garantia de que o contrato não mudou?"** Nos 24 testes caixa-preta escritos antes da
+- **"Onde está a garantia de que o contrato não mudou?"** Nos 26 testes caixa-preta escritos antes da
   refatoração, que continuam passando sem alteração contra a implementação nova.
 - **"O que acontece se o Prisma mudar de versão?"** Nada fora de `src/adapters/out/prisma/`: os tipos do
   ORM não atravessam a porta.

@@ -74,7 +74,8 @@ GET  /notifications       → lista
 ## Verificação desta etapa
 
 - `npm run typecheck` e `npm run build` limpos.
-- `npm test` → **45/45**, com os 24 testes caixa-preta da Etapa 1 **sem alteração**, agora exercitando a
-  implementação hexagonal (mesmos status, mesmos formatos, mesmos campos).
+- `npm test` → **45/45** naquele momento, com os testes caixa-preta da Etapa 1 **sem alteração**, agora
+  exercitando a implementação hexagonal (mesmos status, mesmos formatos, mesmos campos). Hoje a suíte tem
+  58 testes e 26 caixa-preta — ver `02-rede-de-seguranca.md`.
 - As duas mudanças intencionais de comportamento estão registradas: ADR-001 (reenvio rejeita SMS > 160 e
   e-mail sem `subject`) e ADR-006 (erro interno em JSON, sem stack).
