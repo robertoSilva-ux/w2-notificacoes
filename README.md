@@ -17,8 +17,9 @@ O material de conceito é o da aula anterior: [`Aula06/arquitetura-hexagonal.md`
 ## Como rodar
 
 ```bash
-cd Aula07/notificacoes
-cp .env.example .env
+git clone https://github.com/robertoSilva-ux/w2-notificacoes.git
+cd w2-notificacoes
+cp .env.example .env      # o `prisma generate` do postinstall lê DATABASE_URL daqui
 npm install
 npm run prisma:migrate    # cria o banco SQLite (dev.db)
 npm run dev               # http://localhost:3007
