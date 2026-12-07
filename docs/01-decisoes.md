@@ -3,6 +3,21 @@
 Formato: contexto → decisão → alternativas descartadas → consequência no contrato.
 Status: `proposto` (a validar com o professor) · `aceito`.
 
+## Índice
+
+| # | Decisão em uma linha | Status | Custo aceito | Onde vive no código |
+| --- | --- | --- | --- | --- |
+| **001** | Envio e reenvio usam a **mesma** regra de canal | aceito | o reenvio passou a rejeitar SMS > 160 e e-mail sem `subject` (`422`) | `domain/delivery.ts` (`rejectionFor`), `application/services/delivery-service.ts` |
+| **002** | Uma porta `MessageSender` + registro `canal → adaptador` | aceito | um mapa a manter no composition root; canal novo custa 2 arquivos e 2 linhas | `application/ports/message-sender.ts`, `main/container.ts` |
+| **003** | Hora, sorteio e identificador são portas, não chamadas diretas | aceito | três interfaces triviais e três parâmetros a passar | `application/ports/clock.ts`, `application/ports/random.ts` |
+| **004** | `/fake-inbox` lê pela porta `DeliveredMessages` | aceito | uma porta e um adaptador a mais | `application/ports/delivered-messages.ts`, `adapters/out/memory/fake-channel.ts` |
+| **005** | O limite de 5/min conta os canais **pedidos**, inclusive repetidos | aceito | assimetria conhecida: a checagem é mais restritiva que a entrega | `use-cases/send-notifications.ts`, `NotificationRepository.countSince` |
+| **006** | Erro interno em JSON, status num mapa único | aceito | quatro caminhos de erro mudaram de formato (correção exigida) | `adapters/in/http/error-handler.ts` |
+
+Status completado em 07/12/2026: 002, 003 e 004 já estavam implementados desde o commit `acad2ed`
+(25/11/2026), mas não traziam a marca `aceito` no título. O índice não substitui o texto de cada ADR —
+o motivo e a alternativa descartada estão lá.
+
 ---
 
 ## ADR-001 — Uma regra de canal, um lugar: unificar envio e reenvio · **aceito**
@@ -39,7 +54,7 @@ havendo dois lugares para a mesma regra, que é o que o critério "sem duplicaç
 
 ---
 
-## ADR-002 — Granularidade da porta de envio: uma porta, vários adaptadores registrados por canal
+## ADR-002 — Granularidade da porta de envio: uma porta, vários adaptadores registrados por canal · **aceito**
 
 **Contexto.** O sistema tem três canais com regras próprias (R8–R12) e provedores distintos. As opções
 eram (a) uma porta `MessageSender` por canal, (b) uma única porta com um mapa `Channel → adaptador`, ou
@@ -58,7 +73,7 @@ Etapa 9. A opção (a) obrigaria o caso de uso a escolher qual porta chamar (um 
 
 ---
 
-## ADR-003 — Relógio, aleatoriedade e identificadores são portas
+## ADR-003 — Relógio, aleatoriedade e identificadores são portas · **aceito**
 
 **Contexto.** O limite de 5/min depende de `Date.now()`, o SMS falha com `Math.random()` e os ids de provedor usam `crypto.randomUUID()` — tudo chamado direto da regra. No levantamento, a única forma de
 controlar isso foi reiniciar o processo com outro `SMS_FAILURE_RATE`.
@@ -69,7 +84,7 @@ controlar isso foi reiniciar o processo com outro `SMS_FAILURE_RATE`.
 
 ---
 
-## ADR-004 — `/fake-inbox` é leitura de um adaptador, não estado do módulo
+## ADR-004 — `/fake-inbox` é leitura de um adaptador, não estado do módulo · **aceito**
 
 **Contexto.** O `fakeInbox` é um array no escopo do arquivo (R18): vive enquanto o processo viver e não tem dono. Em hexagonal, ele é o "provedor" do canal `fake`.
 
@@ -126,10 +141,15 @@ aqui, não o original.
 
 ---
 
-## Pendências de decisão (para depois de E5/E6)
+## Pendências antigas (todas resolvidas)
 
-- Nome e granularidade dos casos de uso (`SendNotifications` × `SendNotification` + laço no controller).
-- Onde vive a serialização `optOut` string ↔ array (proposta: no adaptador de persistência, para que o
-  domínio trabalhe só com coleção).
-- Como o erro interno (D8) vira resposta: proposta `400 {error:"requisição inválida"}` para id malformado
-  e `500 {error:"erro interno"}` sem detalhe, com log apenas no servidor.
+Estavam em aberto depois de E5/E6 e foram fechadas; ficam registradas para não virarem pergunta sem
+resposta:
+
+- **Nome e granularidade dos casos de uso.** Decidido: `SendNotifications` recebe a lista de canais e o
+  `DeliveryService` entrega um por um; `RetryNotification` chama a mesma entrega (ADR-001).
+- **Onde vive a serialização `optOut` string ↔ array.** Decidido: no adaptador de persistência
+  (`prisma-contact-repository.ts` faz `join`/`split`), e o domínio trabalha com `Channel[]`. O `optOut` em
+  CSV na resposta de `GET /notifications/:id` é contrato do original, montado no serializador.
+- **Como o erro interno vira resposta.** Decidido no ADR-006: `400` para id/corpo inválido, `404` para
+  rota inexistente, `500 {error:"erro interno"}` sem detalhe, com log só no servidor.

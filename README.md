@@ -134,6 +134,9 @@ Cada item abaixo deve ser feito **sem alterar o domínio nem os casos de uso**. 
 
 ## O hexágono, as portas e os adaptadores
 
+O desenho abaixo responde "quem é o quê". Os níveis C4, com a direção das dependências e a
+contagem de imports por camada, estão em [`docs/arquitetura/c4.md`](docs/arquitetura/c4.md).
+
 ```mermaid
 flowchart LR
   subgraph primarios["Adaptadores primários (driving)"]
@@ -223,7 +226,7 @@ npm run cli -- send --contact 1 --channels sms,email --subject "Oi" --message "T
 | [`docs/03-dominio-e-casos-de-uso.md`](docs/03-dominio-e-casos-de-uso.md) | domínio, casos de uso e portas |
 | [`docs/04-adaptadores-e-composition-root.md`](docs/04-adaptadores-e-composition-root.md) | adaptadores, HTTP fino e composition root |
 | [`docs/05-etapa9.md`](docs/05-etapa9.md) | provas da Etapa 9 (canal novo, SMTP real, CLI, boot em memória) |
-| [`docs/06-roteiro-gravacao.md`](docs/06-roteiro-gravacao.md) | roteiro dos 15 minutos, item por item do enunciado |
+| [`docs/arquitetura/c4.md`](docs/arquitetura/c4.md) | C4 (contexto, containers, componentes) e as fronteiras de import medidas — material extra, além do exigido |
 
 Mudanças de comportamento, todas intencionais e registradas: o **reenvio** passa a rejeitar SMS com mais
 de 160 caracteres e e-mail sem `subject` (ADR-001, era o bug da cópia divergente), e **erro interno** passa

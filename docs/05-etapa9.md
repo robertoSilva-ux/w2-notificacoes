@@ -1,18 +1,39 @@
 # Etapa 9 — Provar que a arquitetura funciona
 
 Cada item abaixo foi feito **sem alterar domínio nem casos de uso**. A prova é o `diff` contra o
-snapshot tirado imediatamente antes desta etapa:
+snapshot tirado antes desta etapa, versionado como patch:
 
 ```
-$ diff -rq <snapshot-antes-do-E9> src
-Somente em src/domain/channels: whatsapp.ts        ← arquivo NOVO (descrição de canal)
-Somente em src/adapters/out/channels: whatsapp-channel.ts
-Somente em src/adapters/out/channels: smtp-email-channel.ts
-Somente em src/main: cli.ts
-main/catalogue.ts, main/config.ts, main/container.ts, main/server.ts  ← composition root
+$ git apply --stat docs/evidencias/e9-diff.patch
+ adapters/out/channels/smtp-email-channel.ts | 46 +++++++++++++++
+ adapters/out/channels/whatsapp-channel.ts   | 22 +++++
+ domain/channels/whatsapp.ts                 | 13 +++
+ main/catalogue.ts                           |  3 -
+ main/cli.ts                                 |113 ++++++++++++++++++++++++++++
+ main/config.ts                              | 34 +++++++
+ main/container.ts                           | 17 ++-
+ main/server.ts                              |  2
+ 8 files changed, 244 insertions(+), 6 deletions(-)
 ```
 
-`src/domain` (fora o arquivo novo) e `src/application` não aparecem na lista: **zero alterações**.
+Oito arquivos: um novo no domínio (a descrição do canal) e o resto em adaptadores e composition root.
+**Nenhum** arquivo existente de `src/domain` ou `src/application` aparece na lista, que é exatamente a
+consequência que a etapa cobra. O diretório `src-antes` não está versionado — o patch é o artefato.
+
+## Como reproduzir o canal novo em cinco comandos
+
+```bash
+cp -r src /tmp/src-antes
+# 1. src/domain/channels/telegram.ts        — descrição do canal (~10 linhas: exigências e limite)
+# 2. src/adapters/out/channels/telegram-channel.ts — adaptador que só entrega (~15 linhas)
+# 3. src/main/catalogue.ts   — 1 import + 1 item na lista de descrições
+# 4. src/main/container.ts   — 1 linha no registro canal → adaptador
+diff -rq /tmp/src-antes src
+```
+
+A saída do `diff` mostra os dois arquivos novos e os dois do composition root. Se qualquer arquivo de
+`src/domain` (fora o novo) ou de `src/application` aparecer, a etapa falhou — porque foi justamente isso
+que ela proibiu.
 
 ## 1. Canal novo — WhatsApp (simulado)
 
@@ -52,7 +73,8 @@ Prova executada com conta de teste do **Ethereal** (`api.nodemailer.com/user`):
 [preview] https://ethereal.email/message/awZVk7J2LFm2WB1LawZVl9T-eTqTJ8PKAAAAAWU5YdDHo7IgUYi-a7Rtjm0 → HTTP 200
 ```
 
-> Nota prática: a URL de preview **não** é montada com o `messageId` — ela vem de
+> A URL acima é registro da execução, não link permanente: o Ethereal expira o preview.
+> Nota prática: a URL **não** é montada com o `messageId` — ela vem de
 > `nodemailer.getTestMessageUrl(info)` (id opaco). Montar `ethereal.email/message/<messageId>` devolve 404.
 
 Sem credenciais, `EMAIL_PROVIDER=log` (padrão) mantém o comportamento antigo, imprimindo no console.
